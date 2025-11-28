@@ -38,11 +38,15 @@ export default {
             this.current = '';
         },
         sign() {
+            if (!this.current) return;
             this.current = this.current.charAt(0) === '-' ?
                 this.current.slice(1) : `-${this.current}`;
         },
         percent() {
-            this.current = `${parseFloat(this.current) / 100}`;
+            if (!this.current) return;
+            const n = parseFloat(this.current);
+            if (Number.isNaN(n)) return;
+            this.current = `${n / 100}`;
         },
         append(number) {
             if (this.operatorClick) {
@@ -77,11 +81,13 @@ export default {
             this.setPrevious();
         },
         equal() {
-            this.current = `${this.operator(
-                parseFloat(this.current),
-                parseFloat(this.previous)
-            )}`;
+            if (!this.operator || this.previous === null) return;
+            const a = parseFloat(this.previous);
+            const b = parseFloat(this.current);
+            if (Number.isNaN(a) || Number.isNaN(b)) return;
+            this.current = `${this.operator(a, b)}`;
             this.previous = null;
+            this.operator = null;
         }
     }
 };
